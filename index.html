@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Supriya | Aditya</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --soft-pink: #ffb3c1;
+            --dark-red: #c9184a;
+            --glass: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #000; /* Dark background to make glow effects pop */
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #4a0e0e 0%, #000000 100%);
+        }
+
+        /* --- MAGIC BACKGROUND --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        #cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 77, 109, 0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+            transform: translate(-50%, -50%);
+        }
+
+        /* --- GLASS CONTAINER --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 450px;
+            height: 500px;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(255, 77, 109, 0.37);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: 1s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(50px) scale(0.9);
+            color: white;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0) scale(1);
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; font-size: 3rem; color: var(--soft-pink); margin-bottom: 20px; text-shadow: 0 0 15px rgba(255, 77, 109, 0.5); }
+        .typewriter-text { font-size: 1.1rem; line-height: 1.8; min-height: 100px; margin-bottom: 30px; }
+
+        button {
+            padding: 15px 40px;
+            background: var(--primary-pink);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.6);
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        button:hover { transform: scale(1.1); background: var(--dark-red); }
+
+        /* --- ROSE ANIMATION --- */
+        #rose-container {
+            width: 100px; height: 100px; margin-bottom: 20px; display: none;
+        }
+        .rose-icon { font-size: 80px; animation: bloom 3s ease-out forwards; }
+        @keyframes bloom {
+            0% { transform: scale(0) rotate(-45deg); filter: blur(10px); }
+            100% { transform: scale(1) rotate(0deg); filter: blur(0); }
+        }
+
+        /* --- SCRATCH AREA --- */
+        #scratch-card {
+            position: relative; width: 280px; height: 120px; 
+            border-radius: 15px; overflow: hidden; margin-top: 10px;
+        }
+        .secret-content {
+            position: absolute; top:0; left:0; width:100%; height:100%;
+            background: rgba(255, 77, 109, 0.2);
+            display:flex; align-items:center; justify-content:center;
+            padding: 15px; font-weight: 600; color: #fff;
+        }
+        canvas { position: absolute; top:0; left:0; z-index: 2; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div id="cursor-glow"></div>
+
+    <audio id="bgMusic" loop>
+        <source src="audio.mpeg" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <!-- PAGE 1 -->
+        <div class="page active" id="p1">
+            <h1>Dear Supriya Sharma</h1>
+            <div class="typewriter-text" id="type1"></div>
+            <button onclick="startApp()">Enter My Heart</button>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div class="page" id="p2">
+            <h1>Your Eyes</h1>
+            <div class="typewriter-text" id="type2"></div>
+            <button onclick="nextPage(2)">And your smile?</button>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div class="page" id="p3">
+            <h1>Your Smile</h1>
+            <div class="typewriter-text" id="type3"></div>
+            <button onclick="nextPage(3)">Wait...</button>
+        </div>
+
+        <!-- PAGE 4 -->
+        <div class="page" id="p4">
+            <div id="rose-container"><div class="rose-icon">🌹</div></div>
+            <h1>For You</h1>
+            <div id="scratch-card">
+                <div class="secret-content">I know we don't talk more, but you own a very special place in my life. Always. ❤️</div>
+                <canvas id="scratch-canvas"></canvas>
+            </div>
+            <p style="margin-top: 15px; font-size: 0.8rem; color: var(--soft-pink);">Scratch to reveal my truth...</p>
+            <p style="margin-top: 20px; font-family: 'Dancing Script'; font-size: 1.5rem;">- Aditya Sahu!!</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const glow = document.getElementById('cursor-glow');
+        const music = document.getElementById('bgMusic');
+
+        // 1. PARTICLES BACKGROUND
+        let particles = [];
+        function initParticles() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for(let i=0; i<60; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 3 + 1,
+                    speed: Math.random() * 0.5 + 0.1,
+                    opacity: Math.random()
+                });
+            }
+        }
+        function animateParticles() {
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if(p.y < -10) p.y = canvas.height + 10;
+                ctx.fillStyle = `rgba(255, 179, 193, ${p.opacity})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        initParticles(); animateParticles();
+
+        // 2. CURSOR FOLLOW
+        window.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+
+        // 3. TYPEWRITER EFFECT
+        const messages = {
+            type1: "I built this space for you because some things are better expressed through art. I hope this brings a smile to your face today...",
+            type2: "Your eyes are like a silent poem, Supriya. I see a universe of kindness in them that makes me want to be a better person.",
+            type3: "Your smile is my favorite piece of art. It’s a gentle reminder that even in silence, there is so much beauty between us."
+        };
+
+        function typeWriter(id, text, speed = 50) {
+            let i = 0;
+            const element = document.getElementById(id);
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // INITIAL LOAD
+        setTimeout(() => typeWriter('type1', messages.type1), 1000);
+
+        // 4. NAVIGATION
+        function startApp() {
+            music.play();
+            nextPage(1);
+        }
+
+        function nextPage(num) {
+            document.getElementById('p'+num).classList.remove('active');
+            const next = num + 1;
+            setTimeout(() => {
+                document.getElementById('p'+next).classList.add('active');
+                if(messages['type'+next]) typeWriter('type'+next, messages['type'+next]);
+                if(next === 4) {
+                    document.getElementById('rose-container').style.display = 'block';
+                    initScratch();
+                }
+            }, 600);
+        }
+
+        // 5. SCRATCH REVEAL
+        function initScratch() {
+            const sc = document.getElementById('scratch-canvas');
+            const sctx = sc.getContext('2d');
+            sc.width = 280; sc.height = 120;
+            sctx.fillStyle = '#444';
+            sctx.fillRect(0,0, 280, 120);
+            sctx.fillStyle = '#fff';
+            sctx.font = '16px Poppins';
+            sctx.textAlign = 'center';
+            sctx.fillText('Scratch with love ❤️', 140, 65);
+
+            let mousedown = false;
+            function scratch(e) {
+                if(!mousedown) return;
+                const rect = sc.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+                sctx.globalCompositeOperation = 'destination-out';
+                sctx.beginPath();
+                sctx.arc(x, y, 20, 0, Math.PI*2);
+                sctx.fill();
+            }
+            sc.addEventListener('mousedown', () => mousedown = true);
+            sc.addEventListener('mouseup', () => mousedown = false);
+            sc.addEventListener('mousemove', scratch);
+            sc.addEventListener('touchstart', () => mousedown = true);
+            sc.addEventListener('touchmove', scratch);
+        }
+    </script>
+</body>
+</html>
